@@ -1,0 +1,27 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  annotations:
+    kubernetes.io/ingress.class: alb
+    alb.ingress.kubernetes.io/scheme: internet-facing
+    alb.ingress.kubernetes.io/target-type: ip
+    alb.ingress.kubernetes.io/listen-ports: '[{"HTTP": 80}, {"HTTPS": 443}]'
+    alb.ingress.kubernetes.io/ssl-redirect: '443'
+  labels:
+    app: employeeapi
+    app.kubernetes.io/component: employeeapi
+    app.kubernetes.io/instance: employeeapi
+    app.kubernetes.io/name: employeeapi
+    app.kubernetes.io/part-of: primer-export
+  name: employeeapi
+spec:
+  rules:
+    - http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: employeeapi
+                port:
+                  number: 8080
