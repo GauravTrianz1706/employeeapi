@@ -1,5 +1,5 @@
-apiVersion: apps.openshift.io/v1
-kind: DeploymentConfig
+apiVersion: apps/v1
+kind: Deployment
 metadata:
   annotations:
     app.openshift.io/route-disabled: "false"
@@ -15,29 +15,21 @@ metadata:
   name: employeeapi
 spec:
   replicas: 1
-  revisionHistoryLimit: 10
   selector:
-    app: employeeapi
-    deploymentconfig: employeeapi
+    matchLabels:
+      app: employeeapi
   strategy:
-    activeDeadlineSeconds: 21600
-    resources: {}
-    rollingParams:
-      intervalSeconds: 1
+    type: RollingUpdate
+    rollingUpdate:
       maxSurge: 25%
       maxUnavailable: 25%
-      timeoutSeconds: 600
-      updatePeriodSeconds: 1
-    type: Rolling
   template:
     metadata:
-      creationTimestamp: null
       labels:
         app: employeeapi
-        deploymentconfig: employeeapi
     spec:
       containers:
-      - image: image-registry.openshift-image-registry.svc:5000/star08944-dev/employeeapi@sha256:ed3819bcf2ab1645403b019e03221a03dc455f99808e0f77b07f9ec94e3e62bb
+      - image: <AWS_ACCOUNT_ID>.dkr.ecr.<REGION>.amazonaws.com/employeeapi:latest
         imagePullPolicy: Always
         name: employeeapi
         ports:
@@ -51,16 +43,3 @@ spec:
       schedulerName: default-scheduler
       securityContext: {}
       terminationGracePeriodSeconds: 30
-  test: false
-  triggers:
-  - imageChangeParams:
-      automatic: true
-      containerNames:
-      - employeeapi
-      from:
-        kind: ImageStreamTag
-        name: employeeapi:latest
-        namespace: star08944-dev
-      lastTriggeredImage: image-registry.openshift-image-registry.svc:5000/star08944-dev/employeeapi@sha256:ed3819bcf2ab1645403b019e03221a03dc455f99808e0f77b07f9ec94e3e62bb
-    type: ImageChange
-  - type: ConfigChange
